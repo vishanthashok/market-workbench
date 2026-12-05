@@ -44,9 +44,13 @@ live check, run **Verify price chart** from the repository's Actions tab.
 
 ## Export annual financials
 
-The workbook tool runs locally. Enter a ticker at the prompt or pass it as an
-argument. It exports up to five annual 10-K statements with clickable source
-filings, margins, growth, cash flow, and borrowings.
+Enter `MSFT US Equity FA` in the terminal. Use the statement tabs to review
+five annual periods and select **Download Excel**. Click a reported value to
+open its filing. The included MSFT snapshot covers FY2022–FY2026.
+
+For live SEC requests, install the financial dependencies and export the
+identity on the server. Restart Uvicorn in that shell. The same setup also
+supports the direct command-line export.
 
 ```sh
 python -m pip install -r requirements-financials.txt
@@ -102,7 +106,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | # | Tool | Status |
 |---|---|---|
 | 1 | Price chart | Live AAPL vs SPY chart and sample verified in Chromium. |
-| 2 | SEC financials and Excel | Built. MSFT workbook verified against SEC reports. |
+| 2 | SEC financials and Excel | FA screen and MSFT snapshot. Live requests require the local EdgarTools setup. |
 | 3 | Finviz screener | Filters saved. Five matches verified against the Dec. 4 Finviz quote pages. |
 | 4 | World Monitor news | Hosted Finance dashboard verified. |
 | 5 | SEC filings MCP | [Installation and tool discovery verified](https://github.com/vishanthashok/market-workbench/actions/runs/47536865948). Live access from ChatGPT Work is pending. |

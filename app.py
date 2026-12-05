@@ -4,11 +4,13 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from workbench.financial_routes import router as financial_router
 from workbench.prices import DataUnavailable, ProviderMissing, get_chart, get_sample, ticker_symbol
 
 ROOT = Path(__file__).resolve().parent
 
 app = FastAPI(title="Market Workbench")
+app.include_router(financial_router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 

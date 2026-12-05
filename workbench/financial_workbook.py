@@ -37,8 +37,20 @@ def number(value, url=None, style="amount"):
     return {"value": value, "url": url, "style": style}
 
 
-def formula(expression, url=None, style="amount"):
-    return {"formula": "=" + expression, "url": url, "style": style}
+def formula(expression, url=None, style="amount", value="n.a."):
+    return {"formula": "=" + expression, "url": url, "style": style, "value": value}
+
+
+def ratio(numerator, denominator, growth=False):
+    if not isinstance(numerator, (int, float)) or not isinstance(denominator, (int, float)) or not denominator:
+        return "n.a."
+    return numerator / denominator - growth
+
+
+def difference(left, right):
+    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+        return left - right
+    return "n.a."
 
 
 def column(index):
@@ -103,8 +115,9 @@ def make_plan(data):
         period = periods[position]
         row = find_row(rows, metric, period)
         if row is None:
-            return None, None
-        return f"'{tab}'!{column(position)}{positions[id(row)]}", row["values"][period]["url"]
+            return None, None, None
+        entry = row["values"][period]
+        return f"'{tab}'!{column(position)}{positions[id(row)]}", entry["url"], entry["value"]
 
     prior_rows = {}
     for metric, label in (("revenue", "Prior-year revenue"), ("netIncome", "Prior-year net income")):
@@ -115,31 +128,40 @@ def make_plan(data):
 
     append_row(summary, "Profitability", kind="section")
     row_numbers = {}
+    summary_values = {}
 
     def add_direct(label, metric, kind="total", positive=False):
         cells = []
         for i in range(len(periods)):
-            reference, url = ref(metric, i)
-            cells.append(formula(f"ABS({reference})" if positive else reference, url) if reference else number("n.a."))
+            reference, url, value = ref(metric, i)
+            if reference:
+                cells.append(formula(f"ABS({reference})" if positive else reference, url, value=abs(value) if positive else value))
+            else:
+                cells.append(number("n.a."))
         row_numbers[metric] = append_row(summary, label, cells, kind)
+        summary_values[metric] = [cell["value"] for cell in cells]
 
     def add_percentage(label, numerator, denominator=None):
         cells = []
         for i in range(len(periods)):
-            _, url = ref(numerator, i)
+            _, url, _ = ref(numerator, i)
             col = column(i)
             value = f"{col}{row_numbers[numerator]}"
             if denominator:
                 base = f"{col}{row_numbers[denominator]}"
                 operation = f"{value}/{base}"
+                comparator = summary_values[denominator][i]
             elif i and int(periods[i][:4]) - int(periods[i - 1][:4]) == 1:
                 operation = f"{value}/{column(i - 1)}{row_numbers[numerator]}-1"
+                comparator = summary_values[numerator][i - 1]
             elif not i and numerator in prior_rows:
                 operation = f"{value}/'Income statement'!C{prior_rows[numerator]}-1"
+                comparator = data["prior"][numerator]["value"]
             else:
                 cells.append(number("n.a.", style="rate"))
                 continue
-            cells.append(formula(f'IFERROR({operation},"n.a.")', url, "rate"))
+            cached = ratio(summary_values[numerator][i], comparator, growth=denominator is None)
+            cells.append(formula(f'IFERROR({operation},"n.a.")', url, "rate", cached))
         append_row(summary, label, cells, "support")
 
     add_direct("Revenue", "revenue")
@@ -158,25 +180,26 @@ def make_plan(data):
     free_cash, debt, net_debt = [], [], []
     for i in range(len(periods)):
         letter = column(i)
-        _, cashflow_url = ref("cashFlow", i)
+        _, cashflow_url, _ = ref("cashFlow", i)
         free_cash.append(formula(
             f'IFERROR({letter}{row_numbers["cashFlow"]}-{letter}{row_numbers["capex"]},"n.a.")',
-            cashflow_url,
+            cashflow_url, value=difference(summary_values["cashFlow"][i], summary_values["capex"][i]),
         ))
         term_total = ref("totalTermDebt", i)
         term_parts = [term_total] if term_total[0] else [ref("currentDebt", i), ref("longDebt", i)]
         components = [component for component in [ref("shortDebt", i), *term_parts] if component[0]]
         if components:
-            debt.append(formula("+".join(addr for addr, _ in components), components[0][1]))
+            debt.append(formula("+".join(addr for addr, _, _ in components), components[0][1],
+                                value=sum(amount for _, _, amount in components)))
         else:
             debt.append(number("n.a."))
-        cash_ref, cash_url = ref("cash", i)
-        net_debt.append((cash_ref, cash_url))
+        net_debt.append(ref("cash", i))
     append_row(summary, "Free cash flow", free_cash, "total")
     debt_row = append_row(summary, "Reported borrowings", debt, "total")
     append_row(summary, "Borrowings less cash and equivalents", [
-        formula(f'IFERROR({column(i)}{debt_row}-{cash},"n.a.")', url) if cash else number("n.a.")
-        for i, (cash, url) in enumerate(net_debt)
+        formula(f'IFERROR({column(i)}{debt_row}-{cash},"n.a.")', url,
+                value=difference(debt[i]["value"], amount)) if cash else number("n.a.")
+        for i, (cash, url, amount) in enumerate(net_debt)
     ])
     append_row(summary, "Borrowings include disclosed short-term and long-term debt. Lease liabilities are excluded.", kind="note")
     append_row(summary, "Growth uses the prior fiscal year. Its source is linked from the comparison column or statement.", kind="note")
@@ -250,7 +273,7 @@ def save_workbook(plan, path):
                         if url:
                             ws.write_url(idx, col, url, fmt)
                         if "formula" in data:
-                            ws.write_formula(idx, col, data["formula"], fmt)
+                            ws.write_formula(idx, col, data["formula"], fmt, data["value"])
                         else:
                             ws.write(idx, col, data.get("value"), fmt)
         temporary.replace(path)

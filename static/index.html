@@ -9,6 +9,7 @@
   <script defer src="/static/vendor/lightweight-charts.js"></script>
   <script defer src="/static/terminal.js"></script>
   <script defer src="/static/chart.js"></script>
+  <script defer src="/static/financials.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -95,6 +96,36 @@
         </footer>
       </div>
       <p class="credit">TradingView Lightweight Charts™ <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">© 2023 TradingView, Inc.</a></p>
+    </section>
+    <section data-screen-view="FA" aria-labelledby="financial-title" hidden>
+      <div class="workspace-heading">
+        <div>
+          <h1 id="financial-title">Financial analysis</h1>
+          <p class="lede">Annual income, balance sheet, and cash flow with filing links.</p>
+        </div>
+        <form class="fields" id="financial-form">
+          <label for="financial-ticker">US ticker
+            <input id="financial-ticker" value="MSFT" maxlength="12" autocomplete="off" spellcheck="false" required>
+          </label>
+          <button class="primary-action" type="submit" id="load-financials">Load financials</button>
+        </form>
+      </div>
+      <div class="panel">
+        <p class="notice" id="financial-status" role="status"></p>
+        <header class="panel-header">
+          <div>
+            <h2 id="financial-company">Microsoft Corporation</h2>
+            <p id="financial-periods"></p>
+          </div>
+          <div class="footer-actions">
+            <button class="text-button" type="button" id="financial-snapshot">MSFT snapshot</button>
+            <a class="primary-action download" id="financial-download" hidden>Download Excel</a>
+          </div>
+        </header>
+        <div class="tabs" id="financial-tabs" role="group" aria-label="Financial statements"></div>
+        <div class="table-scroll" id="financial-table" aria-live="polite"></div>
+        <p id="financial-note" class="panel-footer" hidden></p>
+      </div>
     </section>
   </main>
 </body>

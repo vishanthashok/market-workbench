@@ -129,3 +129,17 @@ th.numeric, td.numeric { text-align: right; white-space: nowrap; }
   .metrics > div:nth-child(2) { border-right: 0; }
   .panel-footer { align-items: flex-start; }
 }
+
+.tabs { display: flex; overflow: auto; border-block: 1px solid var(--border); background: var(--panel); }
+.tabs button { border: 0; border-right: 1px solid var(--border); color: var(--muted); background: transparent; white-space: nowrap; padding: 7px 14px; }
+.tabs button[aria-pressed="true"] { color: var(--amber); background: var(--amber-dim); }
+.statement { min-width: 650px; }
+.statement tbody th { font-weight: 400; color: var(--text); background: transparent; }
+.statement td a { color: inherit; text-decoration: underline; text-decoration-color: #797f72; text-underline-offset: 3px; }
+.statement td a:hover { color: var(--amber); }
+.statement tr[data-kind="section"] th { color: var(--amber); background: var(--panel); font-weight: 600; }
+.statement tr[data-kind="total"] th, .statement tr[data-kind="total"] td { font-weight: 700; }
+.statement tr[data-kind="support"] th { color: var(--muted); padding-left: 25px; }
+.statement tr[data-kind="note"] th { color: var(--muted); white-space: normal; font-size: 11px; }
+.download { font-size: 12px; display: inline-flex; align-items: center; text-decoration: none; }
+.download:hover { text-decoration: none; }

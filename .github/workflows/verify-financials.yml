@@ -22,7 +22,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install EdgarTools and workbook dependencies
-        run: python -m pip install -r requirements-financials.txt openpyxl
+        run: |
+          python -m pip install -r requirements.txt -r requirements-financials.txt openpyxl httpx playwright
+          python -m playwright install --with-deps chromium
       - name: Test raw values, ratios, and filing links
         run: python -m unittest discover -s tests -p test_financials.py -v
       - name: Parse Microsoft's FY 2024 filing with EdgarTools
@@ -65,4 +67,38 @@ jobs:
               book = load_workbook(output)
               assert book["Summary"]["C8"].hyperlink.target == url
           print("EdgarTools parsed all three archived MSFT statements and exported a linked workbook.")
+          PY
+
+      - name: Open FA by command and download the five-year workbook
+        run: |
+          python -m uvicorn app:app --host 127.0.0.1 --port 8000 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ -o /dev/null
+          python - <<'PY'
+          from openpyxl import load_workbook
+          from playwright.sync_api import expect, sync_playwright
+
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page = browser.new_page(accept_downloads=True)
+              page.goto("http://127.0.0.1:8000/?sample=1")
+              page.locator("#command-input").fill("MSFT US Equity FA")
+              page.locator("#command-input").press("Enter")
+              expect(page.locator("#active-screen")).to_have_text("FA")
+              expect(page.locator("#active-security")).to_have_text("MSFT")
+              expect(page.locator("#active-observed")).to_have_text("2026-06-30")
+              expect(page.locator("#active-freshness")).to_have_text("Filed snapshot")
+              expect(page.get_by_role("table", name="Summary")).to_contain_text("331,839")
+              for statement in ("Income statement", "Balance sheet", "Cash flow"):
+                  page.get_by_role("button", name=statement, exact=True).click()
+                  expect(page.get_by_role("table", name=statement)).to_be_visible()
+              with page.expect_download() as downloaded:
+                  page.get_by_role("link", name="Download Excel").click()
+              with downloaded.value.path().open("rb") as file:
+                  workbook = load_workbook(file, data_only=True)
+              assert workbook["Summary"]["G8"].value == 331839
+              assert workbook["Summary"]["G20"].value == 66987
+              assert sum(bool(cell.hyperlink) for sheet in workbook for row in sheet for cell in row) == 505
+              browser.close()
           PY
