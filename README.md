@@ -77,7 +77,7 @@ link to return to the finance layout directly.
 
 ## Open SEC filings in Codex
 
-The project has a Codex stdio configuration for
+Enter `FILINGS` for the Tesla 10-K comparison. The project has a Codex stdio configuration for
 [SEC EDGAR MCP](https://github.com/stefanoamorelli/sec-edgar-mcp).
 From a trusted local checkout with `uvx` and Python 3.11 or later, set the
 contact header and start Codex in the project directory.
@@ -88,7 +88,11 @@ codex
 ```
 
 Ask for Tesla's FY2025 and FY2024 10-K risk factors to try the filing
-sections tool. Use the SEC links returned by the tool to verify the text.
+sections tool. For a full textual comparison outside Codex, install
+`mcp` with `python -m pip install 'mcp>=1.7,<2'` and run
+`python -m workbench.sec_compare TSLA` from the same shell. The comparison
+pages through filing text because the sections tool truncates long Item 1A
+disclosures.
 
 ## Deploy on Vercel
 
