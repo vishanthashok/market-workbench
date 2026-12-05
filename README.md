@@ -30,7 +30,7 @@ return fewer than ten years for a newer listing.
 
 ```sh
 python -m pip install httpx
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p test_prices.py -v
 node --test tests/chart.test.cjs
 ```
 
@@ -38,6 +38,21 @@ These checks use controlled data fixtures and run without Yahoo Finance.
 The [GitHub Actions browser check](https://github.com/vishanthashok/market-workbench/actions/runs/47534813652)
 verified the sample, mobile layout, and live AAPL vs SPY chart. To repeat the
 live check, run **Verify price chart** from the repository's Actions tab.
+
+## Export annual financials
+
+The workbook tool runs locally. Enter a ticker at the prompt or pass it as an
+argument. It exports up to five annual 10-K statements with clickable source
+filings, margins, growth, cash flow, and borrowings.
+
+```sh
+python -m pip install -r requirements-financials.txt
+export EDGAR_IDENTITY="Your Name you@example.com"
+python -m workbench.financials MSFT
+```
+
+The identity goes in SEC request headers. Keep it in your local environment.
+The export is saved as `MSFT-financials.xlsx`. Pass `-o` to choose a filename.
 
 ## Deploy on Vercel
 
@@ -55,7 +70,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | # | Tool | Status |
 |---|---|---|
 | 1 | Price chart | Live AAPL vs SPY chart and sample verified in Chromium. |
-| 2 | SEC financials and Excel | Pending. SEC request name and email needed. |
+| 2 | SEC financials and Excel | Built. MSFT workbook verified against SEC reports. |
 | 3 | Finviz screener | Pending |
 | 4 | World Monitor news | Pending |
 | 5 | SEC filings MCP | Pending |

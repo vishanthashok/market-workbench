@@ -1,0 +1,68 @@
+name: Verify financial workbook
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-financials.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install EdgarTools and workbook dependencies
+        run: python -m pip install -r requirements-financials.txt openpyxl
+      - name: Test raw values, ratios, and filing links
+        run: python -m unittest discover -s tests -p test_financials.py -v
+      - name: Parse Microsoft's FY 2024 filing with EdgarTools
+        run: |
+          fixtures_url=https://raw.githubusercontent.com/dgunning/edgartools/60a180a7cd73396b713d5be8efd38c3ec200b687/tests/fixtures/xbrl/msft/10k_2024
+          curl -fsSL --retry 2 "$fixtures_url/msft-20240730_htm.xml" -o msft-instance.xml
+          curl -fsSL --retry 2 "$fixtures_url/msft-20240730.xsd" -o msft-schema.xsd
+          test "$(git hash-object msft-instance.xml)" = bf84f47aca2b54596474514aa83fde2e0c0db8fe
+          test "$(git hash-object msft-schema.xsd)" = e4d68b9aa73dbf16ff9e73d38302347932cc0bb0
+          python - <<'PY'
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+
+          from edgar.xbrl import XBRL
+          from openpyxl import load_workbook
+          from workbench.financials import STATEMENTS, annual_columns, read_statement, statement_frame
+          from workbench.financial_workbook import find_row, make_plan, save_workbook
+
+          report = XBRL.from_files(instance_file="msft-instance.xml", schema_file="msft-schema.xsd")
+          period = "2024-06-30"
+          url = "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm"
+          tables = []
+          for name, method in STATEMENTS:
+              frame = statement_frame(report, method)
+              assert period in annual_columns(frame), (name, list(frame.columns))
+              rows = [row for _, row in read_statement(frame, period, url)]
+              assert len(rows) >= 10, (name, len(rows))
+              tables.append({"name": name, "rows": rows})
+
+          for metric, index, expected in [
+              ("revenue", 0, 245122), ("netIncome", 0, 88136), ("cashFlow", 2, 118548),
+          ]:
+              row = find_row(tables[index]["rows"], metric, period)
+              assert row and row["values"][period]["value"] == expected, (metric, row)
+
+          data = {"ticker": "MSFT", "company": "Microsoft Corporation", "periods": [period], "tables": tables}
+          with TemporaryDirectory() as folder:
+              output = Path(folder) / "financials.xlsx"
+              save_workbook(make_plan(data), output)
+              book = load_workbook(output)
+              assert book["Summary"]["C8"].hyperlink.target == url
+          print("EdgarTools parsed all three archived MSFT statements and exported a linked workbook.")
+          PY
