@@ -71,7 +71,7 @@ Results are ordered by market cap descending.
 
 ## Open the news dashboard
 
-Open [World Monitor Finance](https://finance.worldmonitor.app/dashboard) for
+Enter `NEWS` for the dated brief. Open [World Monitor Finance](https://finance.worldmonitor.app/dashboard) for
 global equity, rates, currency, commodity, and crypto coverage. Save that
 link to return to the finance layout directly.
 
