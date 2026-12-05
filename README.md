@@ -15,12 +15,15 @@ python -m uvicorn app:app --port 8000
 
 On Windows, activate the environment with `.venv\Scripts\Activate.ps1`.
 
-Open http://127.0.0.1:8000. The page requests AAPL and SPY by default. To
-change the pair, enter two Yahoo Finance symbols, then click **Load chart**.
+Open http://127.0.0.1:8000. The terminal opens **GP** with AAPL and SPY.
+Enter `AAPL US Equity GP` in the command bar, or press `/` to focus it.
+To change the pair, enter two Yahoo Finance symbols and select **Load chart**.
 Use **10Y** for the full available window, **1Y**, **3Y**, or **5Y** for a nearer
 view, and drag or scroll to explore individual days. **Open sample** loads a
 clearly labeled offline illustration at any time.
 
+The header shows the active screen and source, the latest observed session,
+and the data status. Daily candles are cached for up to 15 minutes.
 Daily candles and volume come from yfinance. The benchmark starts at the
 stock's price on their first common session in the selected range. Both
 returns use closing prices over common dates and exclude dividends. Yahoo may

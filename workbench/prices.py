@@ -2,7 +2,7 @@ import logging
 import math
 import re
 import time
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from random import Random
@@ -84,7 +84,12 @@ def history(symbol, cache_window):
     except Exception:
         currency = None
 
-    return {"symbol": symbol, "currency": currency, "candles": candles}
+    return {
+        "symbol": symbol,
+        "currency": currency,
+        "candles": candles,
+        "fetchedAt": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
 
 
 def get_chart(symbol, comparison):

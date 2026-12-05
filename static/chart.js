@@ -8,8 +8,8 @@ const rangeButtons = [...document.querySelectorAll("[data-years]")];
 const price = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4, minimumFractionDigits: 2 });
 const whole = new Intl.NumberFormat("en-US");
 const shortVolume = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
-const upColor = "#50d4a0";
-const downColor = "#fc8590";
+const upColor = "#65d9a0";
+const downColor = "#ff7e79";
 const inspectHint = "Move the pointer over a candle for daily values.";
 
 let chart;
@@ -30,10 +30,10 @@ function createChart() {
   const { createChart, CrosshairMode } = window.LightweightCharts;
   chart = createChart(byId("chart"), {
     autoSize: true,
-    layout: { background: { color: "#121822" }, textColor: "#9daec3" },
-    grid: { vertLines: { color: "#202b39" }, horzLines: { color: "#202b39" } },
-    rightPriceScale: { borderColor: "#283343", scaleMargins: { top: 0.10, bottom: 0.27 } },
-    timeScale: { borderColor: "#283343", rightOffset: 2, minBarSpacing: 0.15 },
+    layout: { background: { color: "#0e1010" }, textColor: "#a4a59b" },
+    grid: { vertLines: { color: "#272927" }, horzLines: { color: "#272927" } },
+    rightPriceScale: { borderColor: "#2d302e", scaleMargins: { top: 0.10, bottom: 0.27 } },
+    timeScale: { borderColor: "#2d302e", rightOffset: 2, minBarSpacing: 0.15 },
     crosshair: { mode: CrosshairMode.Normal },
   });
   candles = chart.addCandlestickSeries({
@@ -53,7 +53,7 @@ function createChart() {
   });
   volume.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0 } });
   benchmark = chart.addLineSeries({
-    color: "#8fb8ff",
+    color: "#73cfde",
     lineWidth: 2,
     priceLineVisible: false,
     lastValueVisible: false,
@@ -131,7 +131,7 @@ function draw() {
   volume.setData(visible.map((point) => point.volume === null ? { time: point.time } : {
     time: point.time,
     value: point.volume,
-    color: point.close >= point.open ? "#356b61" : "#713e4d",
+    color: point.close >= point.open ? "#36624d" : "#713f36",
   }));
   candles.setData(visible.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
   benchmark.setData(line);
@@ -173,6 +173,7 @@ async function load(sample = false) {
   const ticker = sample ? "AAPL" : tickerInput.value.trim().toUpperCase();
   const comparison = sample ? "SPY" : comparisonInput.value.trim().toUpperCase();
   const params = new URLSearchParams({ ticker, comparison });
+  window.MarketTerminal?.setContext("GP", { security: ticker, source: "Yahoo Finance", freshness: "Loading" });
   const url = sample ? "/api/chart/sample" : "/api/chart?" + params;
 
   resetChart();
@@ -193,9 +194,17 @@ async function load(sample = false) {
     byId("source").textContent = data.source;
     status(data.sample ? "Sample data · Synthetic candles and volume. Use Load chart to request Yahoo Finance prices." : "", data.sample ? "sample" : "");
     draw();
+    window.MarketTerminal?.setContext("GP", {
+      security: data.primary.symbol,
+      source: data.source,
+      observed: data.primary.candles.at(-1).time,
+      fetchedAt: data.primary.fetchedAt,
+      freshness: data.sample ? "Synthetic sample" : "Daily history · 15m cache",
+    });
   } catch (error) {
     if (controller.signal.aborted) return;
     resetChart();
+    window.MarketTerminal?.setContext("GP", { security: ticker, source: "Yahoo Finance", freshness: "Unavailable" });
     status(error.message + " You can open the sample to try the chart.", "error");
   } finally {
     if (activeRequest === controller) {
@@ -208,9 +217,13 @@ async function load(sample = false) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  window.MarketTerminal?.saveLocation("GP", tickerInput.value.trim().toUpperCase(), comparisonInput.value.trim().toUpperCase(), false);
   load();
 });
-byId("sample").addEventListener("click", () => load(true));
+byId("sample").addEventListener("click", () => {
+  window.MarketTerminal?.saveLocation("GP", "AAPL", "SPY", true);
+  return load(true);
+});
 for (const button of rangeButtons) {
   button.addEventListener("click", () => {
     selectedYears = Number(button.dataset.years);
@@ -221,7 +234,16 @@ for (const button of rangeButtons) {
 
 if (window.LightweightCharts) {
   createChart();
-  load(new URLSearchParams(location.search).get("sample") === "1");
+  if (window.MarketTerminal) {
+    window.MarketTerminal.register("GP", "Price chart", (ticker, options) => {
+      tickerInput.value = ticker ?? (options.write === false ? "AAPL" : tickerInput.value);
+      comparisonInput.value = options.comparison ?? (options.write === false ? "SPY" : comparisonInput.value);
+      load(options.sample);
+      return { ticker: tickerInput.value, comparison: comparisonInput.value };
+    });
+  } else {
+    load(new URLSearchParams(location.search).get("sample") === "1");
+  }
 } else {
   status("The chart library could not load. Reload the page or check the local installation.", "error");
 }

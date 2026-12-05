@@ -4,78 +4,98 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Price chart · Market Workbench</title>
+  <title>Market Workbench</title>
   <link rel="stylesheet" href="/static/styles.css">
   <script defer src="/static/vendor/lightweight-charts.js"></script>
+  <script defer src="/static/terminal.js"></script>
   <script defer src="/static/chart.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Market Workbench</div>
-    <nav aria-label="Main">
-      <a href="/" aria-current="page">Price chart</a>
-      <a href="/guide">Setup guide ↗</a>
-    </nav>
+  <header class="masthead">
+    <div class="commandbar">
+      <a class="brand" href="/" aria-label="Market Workbench home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Market <strong>Workbench</strong></span>
+      </a>
+      <form class="command" id="command-form">
+        <label for="command-input">Command</label>
+        <input id="command-input" type="text" maxlength="64" autocomplete="off" spellcheck="false"
+          placeholder="AAPL US Equity GP" aria-describedby="command-feedback">
+        <button type="submit" aria-label="Run command">Enter <span aria-hidden="true">↵</span></button>
+      </form>
+      <a class="guide-link" href="/guide">Guide <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="command-feedback" id="command-feedback" role="status" hidden></p>
+    <dl class="context" aria-label="Active terminal screen">
+      <div><dt>Security</dt><dd id="active-security">AAPL</dd></div>
+      <div><dt>Screen</dt><dd id="active-screen">GP</dd></div>
+      <div><dt>Source</dt><dd id="active-source">Yahoo Finance</dd></div>
+      <div><dt>Observed</dt><dd><time id="active-observed">—</time></dd></div>
+      <div><dt>Data</dt><dd id="active-freshness">Loading</dd></div>
+    </dl>
   </header>
 
-  <main>
-    <section class="intro" aria-labelledby="page-title">
-      <div>
-        <h1 id="page-title">Price chart</h1>
-        <p>Daily candles, volume, and a benchmark on one timeline.</p>
-      </div>
-      <form id="ticker-form">
-        <label for="ticker">Ticker
-          <input id="ticker" name="ticker" type="text" value="AAPL" maxlength="24" autocomplete="off" spellcheck="false" required>
-        </label>
-        <label for="comparison">Benchmark
-          <input id="comparison" name="comparison" type="text" value="SPY" maxlength="24" autocomplete="off" spellcheck="false" required>
-        </label>
-        <button type="submit" id="load-chart">Load chart</button>
-      </form>
-    </section>
-
-    <section class="terminal" aria-label="Historical price and volume">
-      <div class="notice" id="notice" role="status"></div>
-      <header class="chart-header">
+  <main class="workbench">
+    <nav class="screens" id="screen-nav" aria-label="Terminal screens"></nav>
+    <section data-screen-view="GP" aria-labelledby="page-title">
+      <div class="workspace-heading">
         <div>
-          <h2 id="pair">AAPL <span>vs</span> SPY</h2>
-          <p id="coverage">Daily history · Up to 10 years</p>
+          <h1 id="page-title">Price chart</h1>
+          <p class="lede">Daily candles and volume with a rebased benchmark.</p>
         </div>
-        <div class="ranges" role="group" aria-label="Chart range">
-          <button type="button" data-years="1" aria-pressed="false">1Y</button>
-          <button type="button" data-years="3" aria-pressed="false">3Y</button>
-          <button type="button" data-years="5" aria-pressed="false">5Y</button>
-          <button type="button" data-years="10" aria-pressed="true">10Y</button>
-        </div>
-      </header>
-
-      <dl class="metrics" aria-label="Daily price and period returns">
-        <div><dt>Last close</dt><dd id="last-close">—</dd></div>
-        <div><dt id="primary-label">Ticker return</dt><dd id="primary-return">—</dd></div>
-        <div><dt id="benchmark-label">Benchmark return</dt><dd id="benchmark-return">—</dd></div>
-        <div><dt>Sessions in range</dt><dd id="sessions">—</dd></div>
-      </dl>
-
-      <div class="chart-wrap">
-        <div class="chart-legends">
-          <span><i class="swatch candles"></i>Daily OHLC</span>
-          <span><i class="swatch benchmark"></i><span id="benchmark-key">Benchmark</span> <span class="muted">(rebased)</span></span>
-          <span><i class="swatch volume"></i>Volume</span>
-        </div>
-        <div class="inspection" id="inspection">Move the pointer over a candle for daily values.</div>
-        <div id="chart" aria-label="Interactive daily candlestick chart"></div>
+        <form class="fields" id="ticker-form">
+          <label for="ticker">Ticker
+            <input id="ticker" name="ticker" type="text" value="AAPL" maxlength="24" autocomplete="off" spellcheck="false" required>
+          </label>
+          <label for="comparison">Benchmark
+            <input id="comparison" name="comparison" type="text" value="SPY" maxlength="24" autocomplete="off" spellcheck="false" required>
+          </label>
+          <button class="primary-action" type="submit" id="load-chart">Load chart</button>
+        </form>
       </div>
 
-      <footer class="chart-footer">
-        <p id="anchor">Benchmark line starts at the ticker’s close on their first shared session.</p>
-        <div class="footer-actions">
-          <span id="source">Yahoo Finance via yfinance</span>
-          <button type="button" id="sample">Open sample</button>
+      <div class="panel" aria-label="Historical price and volume">
+        <div class="notice" id="notice" role="status"></div>
+        <header class="panel-header">
+          <div>
+            <h2 id="pair">AAPL <span>vs</span> SPY</h2>
+            <p id="coverage">Daily history · Up to 10 years</p>
+          </div>
+          <div class="ranges" role="group" aria-label="Chart range">
+            <button type="button" data-years="1" aria-pressed="false">1Y</button>
+            <button type="button" data-years="3" aria-pressed="false">3Y</button>
+            <button type="button" data-years="5" aria-pressed="false">5Y</button>
+            <button type="button" data-years="10" aria-pressed="true">10Y</button>
+          </div>
+        </header>
+
+        <dl class="metrics" aria-label="Daily price and period returns">
+          <div><dt>Last close</dt><dd id="last-close">—</dd></div>
+          <div><dt id="primary-label">Ticker return</dt><dd id="primary-return">—</dd></div>
+          <div><dt id="benchmark-label">Benchmark return</dt><dd id="benchmark-return">—</dd></div>
+          <div><dt>Sessions in range</dt><dd id="sessions">—</dd></div>
+        </dl>
+
+        <div class="chart-wrap">
+          <div class="chart-legend">
+            <span><i class="swatch candles"></i>Daily OHLC</span>
+            <span><i class="swatch benchmark"></i><span id="benchmark-key">Benchmark</span> <span class="muted">(rebased)</span></span>
+            <span><i class="swatch volume"></i>Volume</span>
+          </div>
+          <div class="inspection" id="inspection">Move the pointer over a candle for daily values.</div>
+          <div id="chart" aria-label="Interactive daily candlestick chart"></div>
         </div>
-      </footer>
+
+        <footer class="panel-footer">
+          <p id="anchor">Benchmark line starts at the ticker’s close on their first shared session.</p>
+          <div class="footer-actions">
+            <span id="source">Yahoo Finance via yfinance</span>
+            <button class="text-button" type="button" id="sample">Open sample</button>
+          </div>
+        </footer>
+      </div>
+      <p class="credit">TradingView Lightweight Charts™ <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">© 2023 TradingView, Inc.</a></p>
     </section>
-    <p class="credit">TradingView Lightweight Charts™ · © 2023 <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView, Inc.</a></p>
   </main>
 </body>
 </html>

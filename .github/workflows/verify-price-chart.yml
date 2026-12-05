@@ -48,6 +48,9 @@ jobs:
               page.goto(f"{url}/?sample=1")
               expect(page.locator("#notice")).to_contain_text("Synthetic candles")
               expect(page.locator("#sessions")).to_have_text("2,609")
+              expect(page.locator("#active-freshness")).to_have_text("Synthetic sample")
+              assert page.locator("#active-observed").get_attribute("datetime") == "2025-12-04"
+              assert page.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(8, 9, 9)"
               assert page.locator("#chart canvas").count() > 0
               page.get_by_role("button", name="1Y", exact=True).click()
               assert 250 <= int(page.locator("#sessions").inner_text()) <= 265
@@ -55,6 +58,7 @@ jobs:
               assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
               print("Chromium sample, range controls, and mobile layout passed.")
 
+              page.set_viewport_size({"width": 1366, "height": 900})
               with page.expect_response(lambda response: "/api/chart?" in response.url, timeout=90000) as request:
                   page.goto(url)
               response = request.value
@@ -68,7 +72,26 @@ jobs:
               assert len(data["benchmark"]["candles"]) >= 2400
               expect(page.locator("#anchor")).to_contain_text("SPY is rebased")
               expect(page.locator("#source")).to_have_text("Yahoo Finance via yfinance")
+              expect(page.locator("#active-screen")).to_have_text("GP")
+              expect(page.locator("#active-security")).to_have_text("AAPL")
+              expect(page.locator("#active-observed")).to_have_text(data["primary"]["candles"][-1]["time"])
+              expect(page.locator("#active-freshness")).to_contain_text("15m cache")
+
+              page.keyboard.press("/")
+              expect(page.locator("#command-input")).to_be_focused()
+              page.locator("#command-input").fill("MSFT US Equity GP")
+              with page.expect_response(lambda response: "ticker=MSFT" in response.url, timeout=90000) as changed:
+                  page.locator("#command-input").press("Enter")
+              assert changed.value.ok
+              expect(page.locator("#active-security")).to_have_text("MSFT")
+              expect(page.locator("#pair")).to_have_text("MSFT vs SPY")
+
+              page.locator("#comparison").fill("AAPL")
+              with page.expect_response(lambda response: "comparison=AAPL" in response.url, timeout=90000) as changed:
+                  page.get_by_role("button", name="Load chart").click()
+              assert changed.value.ok
+              expect(page.locator("#anchor")).to_contain_text("AAPL is rebased")
               assert not errors, errors
-              print("Chromium displayed live yfinance candles, volume, and benchmark.")
+              print("Chromium displayed live yfinance data, updated the ticker by command, and changed the benchmark.")
               browser.close()
           PY
