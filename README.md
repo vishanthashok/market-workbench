@@ -54,6 +54,14 @@ python -m workbench.financials MSFT
 The identity goes in SEC request headers. Keep it in your local environment.
 The export is saved as `MSFT-financials.xlsx`. Pass `-o` to choose a filename.
 
+## Screen for profitable growth
+
+Open the [saved Finviz screen](https://finviz.com/screener.ashx?v=111&f=fa_pe_profitable,fa_salesqoq_pos&o=-marketcap).
+It uses **P/E → Profitable** and **Sales growth qtr over qtr → Positive**.
+Finviz compares the latest quarter with the same quarter a year earlier.
+Market cap, sector, industry, country, and exchange are set to **Any**.
+Results are ordered by market cap descending.
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -71,7 +79,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 |---|---|---|
 | 1 | Price chart | Live AAPL vs SPY chart and sample verified in Chromium. |
 | 2 | SEC financials and Excel | Built. MSFT workbook verified against SEC reports. |
-| 3 | Finviz screener | Pending |
+| 3 | Finviz screener | Filters saved. Five matches verified against the Dec. 4 Finviz quote pages. |
 | 4 | World Monitor news | Pending |
 | 5 | SEC filings MCP | Pending |
 | 6 | 13F ownership and insider trades | Pending |
