@@ -1,0 +1,55 @@
+name: Verify SEC filings MCP
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-sec-mcp.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install SEC EDGAR MCP from PyPI
+        run: python -m pip install 'sec-edgar-mcp==1.1.0'
+      - name: Initialize the server and discover its filing tools
+        run: |
+          python - <<'PY'
+          import asyncio
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+
+          configuration = tomllib.loads(Path(".codex/config.toml").read_text())["mcp_servers"]["sec_edgar"]
+          assert configuration["args"] == ["--from", "sec-edgar-mcp==1.1.0", "sec-edgar-mcp"]
+          assert configuration["env_vars"] == ["SEC_EDGAR_USER_AGENT"]
+          launch = StdioServerParameters(
+              command=sys.executable,
+              args=["-m", "sec_edgar_mcp.server"],
+              env={"SEC_EDGAR_USER_AGENT": "Market Workbench test (offline@example.invalid)"},
+          )
+
+          async def verify():
+              async with stdio_client(launch) as (receive, send):
+                  async with ClientSession(receive, send) as session:
+                      await session.initialize()
+                      tools = {tool.name for tool in (await session.list_tools()).tools}
+                      assert {"get_recent_filings", "get_filing_content", "get_filing_sections"} <= tools
+                      print(f"Discovered {len(tools)} MCP tools over stdio.")
+
+          asyncio.run(verify())
+          PY

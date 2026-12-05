@@ -68,6 +68,21 @@ Open [World Monitor Finance](https://finance.worldmonitor.app/dashboard) for
 global equity, rates, currency, commodity, and crypto coverage. Save that
 link to return to the finance layout directly.
 
+## Open SEC filings in Codex
+
+The project has a Codex stdio configuration for
+[SEC EDGAR MCP](https://github.com/stefanoamorelli/sec-edgar-mcp).
+From a trusted local checkout with `uvx` and Python 3.11 or later, set the
+contact header and start Codex in the project directory.
+
+```sh
+export SEC_EDGAR_USER_AGENT='Your Name (you@example.com)'
+codex
+```
+
+Ask for Tesla's FY2025 and FY2024 10-K risk factors to try the filing
+sections tool. Use the SEC links returned by the tool to verify the text.
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -87,7 +102,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 2 | SEC financials and Excel | Built. MSFT workbook verified against SEC reports. |
 | 3 | Finviz screener | Filters saved. Five matches verified against the Dec. 4 Finviz quote pages. |
 | 4 | World Monitor news | Hosted Finance dashboard verified. |
-| 5 | SEC filings MCP | Pending |
+| 5 | SEC filings MCP | Local configuration added. Live SEC access from ChatGPT Work is pending. |
 | 6 | 13F ownership and insider trades | Pending |
 | 7 | Riskfolio portfolio report | Pending |
 | 8 | Economic calendar | Pending |
