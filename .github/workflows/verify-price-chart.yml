@@ -1,0 +1,74 @@
+name: Verify price chart
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-price-chart.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies and Chromium
+        run: |
+          python -m pip install -r requirements.txt httpx playwright
+          python -m playwright install --with-deps chromium
+      - name: Run API and chart logic tests
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/chart.test.cjs
+      - name: Open the sample and live AAPL vs SPY charts
+        run: |
+          python -m uvicorn app:app --host 127.0.0.1 --port 8000 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ -o /dev/null
+          python - <<'PY'
+          from playwright.sync_api import expect, sync_playwright
+
+          url = "http://127.0.0.1:8000"
+          with sync_playwright() as browser_api:
+              browser = browser_api.chromium.launch()
+              page = browser.new_page(viewport={"width": 1366, "height": 900})
+              errors = []
+              page.on("pageerror", lambda error: errors.append(str(error)))
+
+              page.goto(f"{url}/?sample=1")
+              expect(page.locator("#notice")).to_contain_text("Synthetic candles")
+              expect(page.locator("#sessions")).to_have_text("2,609")
+              assert page.locator("#chart canvas").count() > 0
+              page.get_by_role("button", name="1Y", exact=True).click()
+              assert 250 <= int(page.locator("#sessions").inner_text()) <= 265
+              page.set_viewport_size({"width": 390, "height": 844})
+              assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+              print("Chromium sample, range controls, and mobile layout passed.")
+
+              with page.expect_response(lambda response: "/api/chart?" in response.url, timeout=90000) as request:
+                  page.goto(url)
+              response = request.value
+              if not response.ok:
+                  raise RuntimeError(f"AAPL vs SPY live request returned HTTP {response.status}: {response.json().get('detail')}")
+              data = response.json()
+              assert not data["sample"]
+              assert data["primary"]["symbol"] == "AAPL"
+              assert data["benchmark"]["symbol"] == "SPY"
+              assert len(data["primary"]["candles"]) >= 2400
+              assert len(data["benchmark"]["candles"]) >= 2400
+              expect(page.locator("#anchor")).to_contain_text("SPY is rebased")
+              expect(page.locator("#source")).to_have_text("Yahoo Finance via yfinance")
+              assert not errors, errors
+              print("Chromium displayed live yfinance candles, volume, and benchmark.")
+              browser.close()
+          PY
