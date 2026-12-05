@@ -112,6 +112,13 @@ The alternatives are a Riskfolio minimum-volatility mix and a halfway
 blend with the input weights. The default example includes a snapshot
 [verified using live Yahoo data](https://github.com/vishanthashok/market-workbench/actions/runs/47547663109).
 
+## Check the economic calendar
+
+Enter `ECO` for the dated U.S. and euro-area release table. Times are in
+America/Chicago. The forecast column uses Trading Economics consensus.
+Each release links to its source, and the calendar button opens the live
+[Trading Economics calendar](https://tradingeconomics.com/calendar).
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -134,7 +141,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 5 | SEC filings MCP | [Installation and tool discovery verified](https://github.com/vishanthashok/market-workbench/actions/runs/47536865948). Live access from ChatGPT Work is pending. |
 | 6 | 13F ownership and insider trades | NVDA Q3 2026 and recent SEC Forms 4. |
 | 7 | Riskfolio portfolio report | Portfolio comparison, annual returns, drawdown, and correlation. |
-| 8 | Economic calendar | Pending |
+| 8 | Economic calendar | Source-checked Nov. 30–Dec. 6 calendar in Central Time. |
 | 9 | FedWatch | Pending |
 | 10 | FRED yield curve | Pending |
 | 11 | QuantLib bond calculator | Pending |
