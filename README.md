@@ -35,8 +35,9 @@ node --test tests/chart.test.cjs
 ```
 
 These checks use controlled data fixtures and run without Yahoo Finance.
-For a live check, open the default AAPL vs SPY chart and verify that the
-source reads **Yahoo Finance via yfinance** and a dated range appears.
+The [GitHub Actions browser check](https://github.com/vishanthashok/market-workbench/actions/runs/47534813652)
+verified the sample, mobile layout, and live AAPL vs SPY chart. To repeat the
+live check, run **Verify price chart** from the repository's Actions tab.
 
 ## Deploy on Vercel
 
@@ -53,7 +54,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 
 | # | Tool | Status |
 |---|---|---|
-| 1 | Price chart | Built. API and chart logic passed tests. Browser and live Yahoo Finance verification pending. |
+| 1 | Price chart | Live AAPL vs SPY chart and sample verified in Chromium. |
 | 2 | SEC financials and Excel | Pending. SEC request name and email needed. |
 | 3 | Finviz screener | Pending |
 | 4 | World Monitor news | Pending |
