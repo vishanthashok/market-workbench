@@ -109,7 +109,8 @@ Enter `RISK` and enter two to eight tickers with weight percentages, such as
 Uvicorn. The report uses five years of Yahoo-adjusted closes, aligned to
 common trading dates. Each portfolio is rebalanced daily in the backtest.
 The alternatives are a Riskfolio minimum-volatility mix and a halfway
-blend with the input weights.
+blend with the input weights. The default example includes a snapshot
+[verified using live Yahoo data](https://github.com/vishanthashok/market-workbench/actions/runs/47547663109).
 
 ## Deploy on Vercel
 
