@@ -94,6 +94,13 @@ sections tool. For a full textual comparison outside Codex, install
 pages through filing text because the sections tool truncates long Item 1A
 disclosures.
 
+## View NVDA ownership
+
+Enter `NVDA US Equity OWN`. The initial view shows the latest verified
+13F quarter and selected recent Form 4 transactions. The quarter-end date
+describes positions. Filing dates show when the disclosures became public.
+OpenInsider is available as a manual comparison link.
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -114,7 +121,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 3 | Finviz screener | Filters saved. Five matches verified against the Dec. 4 Finviz quote pages. |
 | 4 | World Monitor news | Hosted Finance dashboard verified. |
 | 5 | SEC filings MCP | [Installation and tool discovery verified](https://github.com/vishanthashok/market-workbench/actions/runs/47536865948). Live access from ChatGPT Work is pending. |
-| 6 | 13F ownership and insider trades | Pending |
+| 6 | 13F ownership and insider trades | NVDA Q3 2026 and recent SEC Forms 4. |
 | 7 | Riskfolio portfolio report | Pending |
 | 8 | Economic calendar | Pending |
 | 9 | FedWatch | Pending |
