@@ -102,7 +102,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 2 | SEC financials and Excel | Built. MSFT workbook verified against SEC reports. |
 | 3 | Finviz screener | Filters saved. Five matches verified against the Dec. 4 Finviz quote pages. |
 | 4 | World Monitor news | Hosted Finance dashboard verified. |
-| 5 | SEC filings MCP | Local configuration added. Live SEC access from ChatGPT Work is pending. |
+| 5 | SEC filings MCP | [Installation and tool discovery verified](https://github.com/vishanthashok/market-workbench/actions/runs/47536865948). Live access from ChatGPT Work is pending. |
 | 6 | 13F ownership and insider trades | Pending |
 | 7 | Riskfolio portfolio report | Pending |
 | 8 | Economic calendar | Pending |
