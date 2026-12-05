@@ -92,7 +92,7 @@ h2 span { font-size: 12px; font-weight: 400; color: var(--muted); }
 .metrics dd { font-size: clamp(16px, 2.5vw, 24px); line-height: 1.2; margin-top: 4px; overflow-wrap: anywhere; }
 [data-direction="up"] { color: var(--green); }
 [data-direction="down"] { color: var(--red); }
-.chart-wrap { padding-top: 8px; }
+.chart-wrap { padding-top: 8px; overflow: hidden; }
 .chart-legend, .inspection { display: flex; gap: 13px; align-items: center; flex-wrap: wrap; min-height: 19px; padding: 0 14px; font-size: 11px; }
 .chart-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .swatch { width: 13px; height: 6px; display: inline-block; }

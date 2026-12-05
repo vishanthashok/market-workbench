@@ -30,14 +30,28 @@ jobs:
           python -m unittest discover -s tests -p test_prices.py -v
           node --test tests/chart.test.cjs
       - name: Open the sample and live AAPL vs SPY charts
+        id: browser
         run: |
           python -m uvicorn app:app --host 127.0.0.1 --port 8000 &
           server=$!
           trap 'kill "$server"' EXIT
           curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ -o /dev/null
           python - <<'PY'
+          import os
+          import sys
+          import traceback
+
           from playwright.sync_api import expect, sync_playwright
 
+          phase = "browser launch"
+
+          def report_failure(kind, error, trace):
+              traceback.print_exception(kind, error, trace)
+              message = " ".join(str(error).split())[:180]
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  print(f"diagnosis={phase}: {kind.__name__} {message}", file=output)
+
+          sys.excepthook = report_failure
           url = "http://127.0.0.1:8000"
           with sync_playwright() as browser_api:
               browser = browser_api.chromium.launch()
@@ -45,6 +59,7 @@ jobs:
               errors = []
               page.on("pageerror", lambda error: errors.append(str(error)))
 
+              phase = "sample data and metadata"
               page.goto(f"{url}/?sample=1")
               expect(page.locator("#notice")).to_contain_text("Synthetic candles")
               expect(page.locator("#sessions")).to_have_text("2,609")
@@ -54,10 +69,12 @@ jobs:
               assert page.locator("#chart canvas").count() > 0
               page.get_by_role("button", name="1Y", exact=True).click()
               assert 250 <= int(page.locator("#sessions").inner_text()) <= 265
+              phase = "mobile viewport"
               page.set_viewport_size({"width": 390, "height": 844})
-              assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+              page.wait_for_function("document.documentElement.scrollWidth === innerWidth")
               print("Chromium sample, range controls, and mobile layout passed.")
 
+              phase = "live AAPL and SPY"
               page.set_viewport_size({"width": 1366, "height": 900})
               with page.expect_response(lambda response: "/api/chart?" in response.url, timeout=90000) as request:
                   page.goto(url)
@@ -77,6 +94,7 @@ jobs:
               expect(page.locator("#active-observed")).to_have_text(data["primary"]["candles"][-1]["time"])
               expect(page.locator("#active-freshness")).to_contain_text("15m cache")
 
+              phase = "command to change ticker"
               page.keyboard.press("/")
               expect(page.locator("#command-input")).to_be_focused()
               page.locator("#command-input").fill("MSFT US Equity GP")
@@ -86,6 +104,7 @@ jobs:
               expect(page.locator("#active-security")).to_have_text("MSFT")
               expect(page.locator("#pair")).to_have_text("MSFT vs SPY")
 
+              phase = "benchmark selection"
               page.locator("#comparison").fill("AAPL")
               with page.expect_response(lambda response: "comparison=AAPL" in response.url, timeout=90000) as changed:
                   page.get_by_role("button", name="Load chart").click()
@@ -95,3 +114,6 @@ jobs:
               print("Chromium displayed live yfinance data, updated the ticker by command, and changed the benchmark.")
               browser.close()
           PY
+      - name: ${{ steps.browser.outputs.diagnosis }}
+        if: failure() && steps.browser.outputs.diagnosis != ''
+        run: exit 1
