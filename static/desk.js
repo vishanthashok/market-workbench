@@ -44,6 +44,7 @@
   }
 
   window.WorkbenchPanels = {
+    table: tableFor,
     register(spec) {
       const view = element("section");
       view.dataset.screenView = spec.code;

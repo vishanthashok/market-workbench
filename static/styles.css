@@ -149,3 +149,7 @@ th.numeric, td.numeric { text-align: right; white-space: nowrap; }
 .desk-panel td { vertical-align: top; }
 .desk-panel .desk-table { min-width: 640px; }
 .desk-panel .desk-table tr:last-child td { border-bottom: 0; }
+
+.risk-fields { flex-wrap: wrap; }
+.risk-fields input { width: min(330px, 78vw); }
+#risk-status { margin-bottom: 10px; }

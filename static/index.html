@@ -15,6 +15,7 @@
   <script defer src="/static/news.js"></script>
   <script defer src="/static/sec-filings.js"></script>
   <script defer src="/static/ownership.js"></script>
+  <script defer src="/static/portfolio.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -131,6 +132,22 @@
         <div class="table-scroll" id="financial-table" aria-live="polite"></div>
         <p id="financial-note" class="panel-footer" hidden></p>
       </div>
+    </section>
+    <section data-screen-view="RISK" aria-labelledby="risk-title" hidden>
+      <div class="workspace-heading">
+        <div>
+          <h1 id="risk-title">Portfolio risk</h1>
+          <p class="lede">Annual returns, drawdown, and two lower-volatility mixes over the same days.</p>
+        </div>
+        <form class="fields risk-fields" id="risk-form">
+          <label for="risk-weights">Ticker:weight %
+            <input id="risk-weights" value="SPY:60, TLT:30, GLD:10" maxlength="300" autocomplete="off" spellcheck="false" required>
+          </label>
+          <button class="primary-action" type="submit" id="run-risk">Analyze</button>
+        </form>
+      </div>
+      <div id="risk-status" class="notice" role="status"></div>
+      <div id="risk-results"></div>
     </section>
   </main>
 </body>

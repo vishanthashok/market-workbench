@@ -101,6 +101,16 @@ Enter `NVDA US Equity OWN`. The initial view shows the latest verified
 describes positions. Filing dates show when the disclosures became public.
 OpenInsider is available as a manual comparison link.
 
+## Compare portfolio risk
+
+Enter `RISK` and enter two to eight tickers with weight percentages, such as
+`SPY:60, TLT:30, GLD:10`. For live recomputation, install
+`requirements-portfolio.txt` alongside the main requirements and restart
+Uvicorn. The report uses five years of Yahoo-adjusted closes, aligned to
+common trading dates. Each portfolio is rebalanced daily in the backtest.
+The alternatives are a Riskfolio minimum-volatility mix and a halfway
+blend with the input weights.
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -122,7 +132,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 4 | World Monitor news | Hosted Finance dashboard verified. |
 | 5 | SEC filings MCP | [Installation and tool discovery verified](https://github.com/vishanthashok/market-workbench/actions/runs/47536865948). Live access from ChatGPT Work is pending. |
 | 6 | 13F ownership and insider trades | NVDA Q3 2026 and recent SEC Forms 4. |
-| 7 | Riskfolio portfolio report | Pending |
+| 7 | Riskfolio portfolio report | Portfolio comparison, annual returns, drawdown, and correlation. |
 | 8 | Economic calendar | Pending |
 | 9 | FedWatch | Pending |
 | 10 | FRED yield curve | Pending |

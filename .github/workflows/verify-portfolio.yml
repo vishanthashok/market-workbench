@@ -1,0 +1,83 @@
+name: Verify portfolio risk
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-portfolio.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install yfinance and Riskfolio-Lib
+        run: python -m pip install -r requirements.txt -r requirements-portfolio.txt
+      - name: Download live adjusted prices and test the sample allocation
+        id: verify
+        run: |
+          python -m workbench.portfolio 'SPY:60,TLT:30,GLD:10' > portfolio-result.json
+          python - <<'PY'
+          import json, os
+          with open("portfolio-result.json") as file:
+              report = json.load(file)
+          assert report["symbols"] == ["SPY", "TLT", "GLD"]
+          assert report["sessions"] >= 1200
+          first, low, blend = report["portfolios"]
+          assert low["annualizedVolatility"] < blend["annualizedVolatility"] < first["annualizedVolatility"]
+          for mix in report["portfolios"]:
+              assert abs(sum(mix["weights"].values()) - 1) < 1e-8
+              assert mix["drawdown"] < 0
+              assert len(mix["calendar"]) >= 5
+          assert len(report["correlation"]) == 3
+          compact = json.dumps(report, separators=(",", ":"))
+          chunks = [compact[i:i+140] for i in range(0, len(compact), 140)]
+          assert len(chunks) <= 17
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for i, chunk in enumerate(chunks):
+                  print(f"out{i}={chunk}", file=output)
+          PY
+      - name: 'Result 00 ${{ steps.verify.outputs.out0 }}'
+        run: 'true'
+      - name: 'Result 01 ${{ steps.verify.outputs.out1 }}'
+        run: 'true'
+      - name: 'Result 02 ${{ steps.verify.outputs.out2 }}'
+        run: 'true'
+      - name: 'Result 03 ${{ steps.verify.outputs.out3 }}'
+        run: 'true'
+      - name: 'Result 04 ${{ steps.verify.outputs.out4 }}'
+        run: 'true'
+      - name: 'Result 05 ${{ steps.verify.outputs.out5 }}'
+        run: 'true'
+      - name: 'Result 06 ${{ steps.verify.outputs.out6 }}'
+        run: 'true'
+      - name: 'Result 07 ${{ steps.verify.outputs.out7 }}'
+        run: 'true'
+      - name: 'Result 08 ${{ steps.verify.outputs.out8 }}'
+        run: 'true'
+      - name: 'Result 09 ${{ steps.verify.outputs.out9 }}'
+        run: 'true'
+      - name: 'Result 10 ${{ steps.verify.outputs.out10 }}'
+        run: 'true'
+      - name: 'Result 11 ${{ steps.verify.outputs.out11 }}'
+        run: 'true'
+      - name: 'Result 12 ${{ steps.verify.outputs.out12 }}'
+        run: 'true'
+      - name: 'Result 13 ${{ steps.verify.outputs.out13 }}'
+        run: 'true'
+      - name: 'Result 14 ${{ steps.verify.outputs.out14 }}'
+        run: 'true'
+      - name: 'Result 15 ${{ steps.verify.outputs.out15 }}'
+        run: 'true'
+      - name: 'Result 16 ${{ steps.verify.outputs.out16 }}'
+        run: 'true'
