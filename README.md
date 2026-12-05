@@ -63,7 +63,7 @@ The export is saved as `MSFT-financials.xlsx`. Pass `-o` to choose a filename.
 
 ## Screen for profitable growth
 
-Open the [saved Finviz screen](https://finviz.com/screener.ashx?v=111&f=fa_pe_profitable,fa_salesqoq_pos&o=-marketcap).
+Enter `EQS` in the terminal to see the checked results. Open the [saved Finviz screen](https://finviz.com/screener.ashx?v=111&f=fa_pe_profitable,fa_salesqoq_pos&o=-marketcap).
 It uses **P/E → Profitable** and **Sales growth qtr over qtr → Positive**.
 Finviz compares the latest quarter with the same quarter a year earlier.
 Market cap, sector, industry, country, and exchange are set to **Any**.

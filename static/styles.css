@@ -143,3 +143,9 @@ th.numeric, td.numeric { text-align: right; white-space: nowrap; }
 .statement tr[data-kind="note"] th { color: var(--muted); white-space: normal; font-size: 11px; }
 .download { font-size: 12px; display: inline-flex; align-items: center; text-decoration: none; }
 .download:hover { text-decoration: none; }
+
+.desk-panel + .desk-panel { margin-top: 14px; }
+.desk-panel .panel-header { border-bottom: 1px solid var(--border); }
+.desk-panel td { vertical-align: top; }
+.desk-panel .desk-table { min-width: 640px; }
+.desk-panel .desk-table tr:last-child td { border-bottom: 0; }
