@@ -62,6 +62,12 @@ Finviz compares the latest quarter with the same quarter a year earlier.
 Market cap, sector, industry, country, and exchange are set to **Any**.
 Results are ordered by market cap descending.
 
+## Open the news dashboard
+
+Open [World Monitor Finance](https://finance.worldmonitor.app/dashboard) for
+global equity, rates, currency, commodity, and crypto coverage. Save that
+link to return to the finance layout directly.
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -80,7 +86,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 1 | Price chart | Live AAPL vs SPY chart and sample verified in Chromium. |
 | 2 | SEC financials and Excel | Built. MSFT workbook verified against SEC reports. |
 | 3 | Finviz screener | Filters saved. Five matches verified against the Dec. 4 Finviz quote pages. |
-| 4 | World Monitor news | Pending |
+| 4 | World Monitor news | Hosted Finance dashboard verified. |
 | 5 | SEC filings MCP | Pending |
 | 6 | 13F ownership and insider trades | Pending |
 | 7 | Riskfolio portfolio report | Pending |
