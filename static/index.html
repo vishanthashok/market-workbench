@@ -17,6 +17,7 @@
   <script defer src="/static/ownership.js"></script>
   <script defer src="/static/portfolio.js"></script>
   <script defer src="/static/economic.js"></script>
+  <script defer src="/static/fedwatch.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -149,6 +150,32 @@
       </div>
       <div id="risk-status" class="notice" role="status"></div>
       <div id="risk-results"></div>
+    </section>
+    <section data-screen-view="FED" aria-labelledby="fed-title" hidden>
+      <div class="workspace-heading">
+        <div>
+          <h1 id="fed-title">FedWatch</h1>
+          <p class="lede">Market-implied probabilities for each post-meeting target range.</p>
+        </div>
+        <a class="primary-action download" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"
+          target="_blank" rel="noreferrer">Open CME FedWatch ↗</a>
+      </div>
+      <div class="panel desk-panel">
+        <header class="panel-header"><h2>Target-rate probabilities</h2></header>
+        <p class="notice" id="fed-status" role="status">Awaiting the latest and 1 Week columns from CME FedWatch.</p>
+        <div id="fed-results" aria-live="polite"></div>
+        <form class="fields fed-fields" id="fed-form">
+          <label for="fed-as-of">CME snapshot date
+            <input id="fed-as-of" type="date" required>
+          </label>
+          <label for="fed-observations">Meeting date · target range in bp · latest % · 1 Week %
+            <textarea id="fed-observations" rows="4" maxlength="16000" required spellcheck="false"
+              placeholder="YYYY-MM-DD | low–high | latest | one week ago"></textarea>
+          </label>
+          <button class="primary-action" type="submit">Compare</button>
+        </form>
+        <p class="panel-footer">In CME, select a meeting and open Current. Enter one row per rate range, separated by pipes or tabs.</p>
+      </div>
     </section>
   </main>
 </body>

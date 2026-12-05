@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Guide | Market Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="commandbar guide-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Market <strong>Workbench</strong></span>
+      </a>
+      <a class="guide-link" href="/">Open terminal ↵</a>
+    </div>
+  </header>
+  <main class="workbench">
+    <header class="workspace-heading">
+      <div>
+        <h1>Terminal guide</h1>
+        <p class="lede">Press / in the terminal to focus the command line. Enter a screen code, or include a ticker where shown.</p>
+      </div>
+      <a class="text-button" href="https://github.com/vishanthashok/market-workbench#readme">Install and deploy ↗</a>
+    </header>
+    <section class="panel desk-panel" aria-labelledby="guide-tools">
+      <header class="panel-header"><h2 id="guide-tools">Screens and services</h2></header>
+      <div class="table-scroll">
+        <table class="desk-table">
+          <thead><tr><th>Tool</th><th>Command or source</th><th>How to use</th><th>Data and setup</th></tr></thead>
+          <tbody>
+            <tr><td>01 Price chart</td><td><a href="/?screen=GP&amp;ticker=AAPL&amp;comparison=SPY">AAPL US Equity GP</a></td><td>Enter a ticker and benchmark. Choose a chart range.</td><td>Yahoo daily sessions, 15-minute cache. Offline sample is synthetic.</td></tr>
+            <tr><td>02 Financial analysis</td><td><a href="/?screen=FA&amp;ticker=MSFT">MSFT US Equity FA</a></td><td>Open a statement tab, follow a filing link, or download Excel.</td><td>MSFT FY2022–FY2026 snapshot. Live SEC requests need EdgarTools and server-side SEC identity.</td></tr>
+            <tr><td>03 Equity screener</td><td><a href="/?screen=EQS">EQS</a></td><td>Open the saved Finviz screen to refresh the profitable-growth scan.</td><td>Five checked issuers from the Dec. 4, 2026 session.</td></tr>
+            <tr><td>04 Market news</td><td><a href="/?screen=NEWS">NEWS</a></td><td>Read the brief and open the hosted World Monitor finance dashboard.</td><td>Dec. 5, 2026 brief. World Monitor runs online.</td></tr>
+            <tr><td>05 SEC filings</td><td><a href="/?screen=FILINGS">FILINGS</a></td><td>Open both Tesla 10-Ks from the comparison table. Local MCP instructions are in the README.</td><td>FY2025 vs. FY2024. MCP installation and discovery tested. Live MCP retrieval pending.</td></tr>
+            <tr><td>06 Ownership</td><td><a href="/?screen=OWN&amp;ticker=NVDA">NVDA US Equity OWN</a></td><td>Read quarter-over-quarter holdings and click individual SEC filings.</td><td>Sep. 30, 2026 positions and selected Form 4s through Dec. 4. OpenInsider link for manual comparison.</td></tr>
+            <tr><td>07 Portfolio risk</td><td><a href="/?screen=RISK">RISK</a></td><td>Enter ticker and weight pairs. Compare returns, drawdown, and correlations.</td><td>Verified default report through Dec. 4, 2026. Other mixes require Riskfolio-Lib and Yahoo access.</td></tr>
+            <tr><td>08 Economic calendar</td><td><a href="/?screen=ECO">ECO</a></td><td>Read the Central Time table or open the Trading Economics calendar.</td><td>Nov. 30–Dec. 6, 2026 snapshot.</td></tr>
+            <tr><td>09 Fed probabilities</td><td><a href="/?screen=FED">FED</a></td><td>Use CME’s Current tab for each meeting. Enter the latest and 1 Week values to compare.</td><td>Manual-entry screen. CME probability snapshot pending.</td></tr>
+            <tr><td>10 Treasury yield curve</td><td><a href="https://fred.stlouisfed.org">FRED ↗</a></td><td>Yield-curve screen and morning schedule pending.</td><td>Daily Treasury observations.</td></tr>
+            <tr><td>11 Bond calculator</td><td><a href="https://www.quantlib.org">QuantLib ↗</a></td><td>Calculator pending.</td><td>Python and FRED Treasury yields.</td></tr>
+            <tr><td>12 Options chains</td><td><a href="https://www.cboe.com/delayed_quotes/">Cboe delayed quotes ↗</a></td><td>Compare a chain manually on Cboe. Terminal chain pending.</td><td>Delayed quotes.</td></tr>
+            <tr><td>13 Currency board</td><td><a href="https://frankfurter.dev">Frankfurter ↗</a></td><td>Currency board pending.</td><td>Latest published reference rates.</td></tr>
+            <tr><td>14 Phone alerts</td><td><a href="https://ntfy.sh">ntfy ↗</a></td><td>Checker, app subscription, and test delivery pending.</td><td>Price checker needs a running host.</td></tr>
+            <tr><td>15 Group chat</td><td><a href="https://element.io">Element ↗</a></td><td>Private room setup pending.</td><td>Matrix homeserver.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="panel-footer">Keep the Python server running for a local session. Hosting status appears in the repository.</p>
+    </section>
+  </main>
+</body>
+</html>

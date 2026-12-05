@@ -153,3 +153,11 @@ th.numeric, td.numeric { text-align: right; white-space: nowrap; }
 .risk-fields { flex-wrap: wrap; }
 .risk-fields input { width: min(330px, 78vw); }
 #risk-status { margin-bottom: 10px; }
+
+.fed-fields { padding: 12px 14px; align-items: start; flex-wrap: wrap; }
+.fed-fields input { width: auto; }
+.fed-fields label:has(textarea) { flex: 1 1 290px; }
+.fed-fields textarea { width: 100%; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); padding: 7px 9px; resize: vertical; }
+.fed-fields textarea:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.guide-bar { grid-template-columns: 1fr auto; }

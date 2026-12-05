@@ -110,6 +110,33 @@ jobs:
                   page.get_by_role("button", name="Load chart").click()
               assert changed.value.ok
               expect(page.locator("#anchor")).to_contain_text("AAPL is rebased")
+
+              phase = "economic calendar terminal routing"
+              page.locator("#command-input").fill("ECO")
+              page.locator("#command-input").press("Enter")
+              expect(page.locator("#active-source")).to_have_text("Trading Economics")
+              expect(page.get_by_role("table", name="Selected releases").locator("tbody tr")).to_have_count(9)
+              expect(page.get_by_role("row").filter(has_text="Nonfarm payrolls")).to_contain_text("−6K")
+
+              phase = "FedWatch manual comparison fixture"
+              page.locator("#command-input").fill("FED")
+              page.locator("#command-input").press("Enter")
+              expect(page.locator("#active-freshness")).to_have_text("Awaiting source table")
+              page.locator("#fed-as-of").fill("2026-12-04")
+              page.locator("#fed-observations").fill("2026-12-09 | 375–400 | 60.0% | 53.5%")
+              page.get_by_role("button", name="Compare", exact=True).click()
+              expect(page.get_by_role("table", name="FOMC target-rate probabilities")).to_contain_text("+6.5 pp")
+              expect(page.locator("#active-freshness")).to_have_text("Manual entry")
+              expect(page.locator("#active-observed")).to_have_text("2026-12-04")
+
+              phase = "one-page guide"
+              page.get_by_role("link", name="Guide", exact=False).click()
+              expect(page.get_by_role("heading", name="Terminal guide")).to_be_visible()
+              expect(page.locator("tbody tr")).to_have_count(15)
+              page.get_by_role("link", name="NEWS", exact=True).click()
+              expect(page.locator("#active-screen")).to_have_text("NEWS")
+              expect(page.get_by_role("table", name="Five events to watch").locator("tbody tr")).to_have_count(5)
+
               assert not errors, errors
               print("Chromium displayed live yfinance data, updated the ticker by command, and changed the benchmark.")
               browser.close()

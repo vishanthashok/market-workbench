@@ -16,7 +16,8 @@ python -m uvicorn app:app --port 8000
 On Windows, activate the environment with `.venv\Scripts\Activate.ps1`.
 
 Open http://127.0.0.1:8000. The terminal opens **GP** with AAPL and SPY.
-Enter `AAPL US Equity GP` in the command bar, or press `/` to focus it.
+Enter `AAPL US Equity GP` in the command bar, or press `/` to focus it. The
+**Guide** opens a one-page index of all 15 tools and their setup status.
 To change the pair, enter two Yahoo Finance symbols and select **Load chart**.
 Use **10Y** for the full available window, **1Y**, **3Y**, or **5Y** for a nearer
 view, and drag or scroll to explore individual days. **Open sample** loads a
@@ -38,7 +39,7 @@ node --test tests/chart.test.cjs
 ```
 
 These checks use controlled data fixtures and run without Yahoo Finance.
-The [GitHub Actions browser check](https://github.com/vishanthashok/market-workbench/actions/runs/47534813652)
+The [GitHub Actions browser check](https://github.com/vishanthashok/market-workbench/actions/runs/47546087026)
 verified the sample, mobile layout, and live AAPL vs SPY chart. To repeat the
 live check, run **Verify price chart** from the repository's Actions tab.
 
@@ -119,6 +120,15 @@ America/Chicago. The forecast column uses Trading Economics consensus.
 Each release links to its source, and the calendar button opens the live
 [Trading Economics calendar](https://tradingeconomics.com/calendar).
 
+## Compare FedWatch probabilities
+
+Enter `FED` and open [CME FedWatch](https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html).
+Select a meeting and use its **Current** tab to find the latest and **1 Week**
+columns. Set the source date, then enter the meeting date, target range in
+basis points, latest probability, and week-ago probability on each line.
+Separate fields with a tab or a pipe. **Compare** calculates the
+percentage-point change in your browser.
+
 ## Deploy on Vercel
 
 In your Vercel dashboard, choose **Add New → Project** and import
@@ -142,7 +152,7 @@ return dated history. Yahoo Finance data is intended for personal use.
 | 6 | 13F ownership and insider trades | NVDA Q3 2026 and recent SEC Forms 4. |
 | 7 | Riskfolio portfolio report | Portfolio comparison, annual returns, drawdown, and correlation. |
 | 8 | Economic calendar | Source-checked Nov. 30–Dec. 6 calendar in Central Time. |
-| 9 | FedWatch | Pending |
+| 9 | FedWatch | Manual comparison screen. CME snapshot access blocked in the setup environment. |
 | 10 | FRED yield curve | Pending |
 | 11 | QuantLib bond calculator | Pending |
 | 12 | Options chains | Pending |

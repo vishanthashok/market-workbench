@@ -23,7 +23,7 @@ def index():
 
 @app.get("/guide", include_in_schema=False)
 def guide():
-    return FileResponse(ROOT / "README.md", media_type="text/plain; charset=utf-8")
+    return FileResponse(ROOT / "static" / "guide.html")
 
 
 @app.get("/api/chart")
